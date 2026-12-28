@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRONO 19</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#172438;padding:24px 18px;text-align:center;border-bottom:2px solid #c5ee45}
+.logo{font-size:30px;font-weight:900;color:#c5ee45}
+header p{color:#bdc8d5}
+main{max-width:600px;margin:auto;padding:20px}
+h2{font-size:21px}
+.card{background:#1b2b40;padding:18px;border-radius:14px;margin:15px 0}
+.match{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.team{font-weight:bold;flex:1}
+.vs{color:#c5ee45;font-weight:bold}
+input{width:55px;padding:12px;border:0;border-radius:8px;text-align:center;font-size:19px}
+button{background:#c5ee45;color:#101827;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
+.full{width:100%;margin-top:15px}
+.small{color:#aab8ca;font-size:13px}
+nav{display:flex;justify-content:space-around;background:#172438;padding:15px;position:sticky;bottom:0}
+nav button{background:transparent;color:white;padding:10px}
+nav button.active{color:#c5ee45}
+.page{display:none}
+.page.active{display:block}
+li{padding:10px;border-bottom:1px solid #34445a}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚽ PRONO 19</div>
+<p>Le football corrézien, c'est aussi les pronostics !</p>
+</header>
+
+<main>
+<section id="accueil" class="page active">
+<h2>Bienvenue sur PRONO 19 !</h2>
+<p class="small">Pronostique les matchs et grimpe au classement.</p>
+
+<div class="card">
+<h2>🏆 Les pronostics</h2>
+<p>Les prochains matchs seront bientôt disponibles.</p>
+<p class="small">Les pronostics seront ouverts dès l'ajout des rencontres.</p>
+</div>
+
+<div class="card">
+<h2>⭐ Comment jouer ?</h2>
+<p>1. Choisis un match.</p>
+<p>2. Pronostique le score.</p>
+<p>3. Gagne des points.</p>
+<p>4. Monte dans le classement !</p>
+</div>
+</section>
+
+<section id="classement" class="page">
+<h2>🏆 Classement général</h2>
+<div class="card">
+<p>Le classement apparaîtra ici dès que les joueurs seront inscrits.</p>
+</div>
+</section>
+
+<section id="compte" class="page">
+<h2>👤 Mon compte</h2>
+<div class="card">
+<p>Les inscriptions seront bientôt disponibles.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('accueil',this)">🏠 Accueil</button>
+<button onclick="showPage('classement',this)">🏆 Classement</button>
+<button onclick="showPage('compte',this)">👤 Compte</button>
+</nav>
+
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+</script>
+</body>
+</html>

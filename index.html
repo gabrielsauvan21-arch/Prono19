@@ -6,105 +6,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PRONO 19</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{background:#19283b;padding:24px;text-align:center;border-bottom:3px solid #c5ee45}
-.logo{font-size:30px;font-weight:900;color:#c5ee45}
-header p{color:#c3cfdd}
-main{max-width:600px;margin:auto;padding:18px}
-.card{background:#1b2b40;padding:17px;border-radius:14px;margin:15px 0}
-h2{font-size:21px}
-button{background:#c5ee45;color:#101827;border:0;border-radius:9px;padding:12px;font-weight:bold}
-input{width:55px;padding:12px;border:0;border-radius:8px;text-align:center;font-size:18px}
-.match{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
-.team{flex:1;font-weight:bold}
-.small{color:#aab8ca;font-size:13px}
-.full{width:100%;margin-top:12px}
-nav{display:flex;justify-content:space-around;background:#19283b;padding:14px;position:sticky;bottom:0}
-nav button{background:transparent;color:white}
-nav button.active{color:#c5ee45}
-.page{display:none}
-.page.active{display:block}
-li{padding:12px;border-bottom:1px solid #34445a}
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  background: #087c48;
+  padding: 28px;
+  font-size: 30px;
+  font-weight: bold;
+}
+main {
+  padding: 25px;
+  max-width: 400px;
+  margin: auto;
+}
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px;
+  margin: 9px 0;
+  border-radius: 9px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  background: #08a45e;
+  color: white;
+  font-weight: bold;
+}
+h2 { margin-top: 30px; }
 </style>
 </head>
 <body>
-<header>
-<div class="logo">⚽ PRONO 19</div>
-<p>Les pronostics du football corrézien</p>
-</header>
-
+<header>⚽ PRONO 19</header>
 <main>
-<section id="accueil" class="page active">
-<h2>Bienvenue sur PRONO 19 !</h2>
-<p class="small">Pronostique les matchs et deviens le meilleur pronostiqueur de Corrèze.</p>
-<div class="card">
-<h2>🎯 Faire mes pronostics</h2>
-<div id="matchs"></div>
-</div>
-<div class="card">
-<h2>🏆 Barème des points</h2>
-<p>🥇 Score exact : <b>6 points</b></p>
-<p>🥈 Bon résultat : <b>3 points</b></p>
-<p>❌ Mauvais résultat : <b>0 point</b></p>
-</div>
-</section>
+<h2>Bienvenue sur PRONO 19</h2>
+<p>Les pronostics de football en Corrèze !</p>
 
-<section id="classement" class="page">
-<h2>🏆 Classement général</h2>
-<div class="card">
-<p>Le classement apparaîtra lorsque les joueurs et leurs points seront enregistrés.</p>
-</div>
-</section>
-
-<section id="compte" class="page">
-<h2>👤 Mon compte</h2>
-<div class="card">
-<p>Les comptes joueurs seront ajoutés dans la prochaine étape.</p>
-</div>
-</section>
+<h3>Créer un compte</h3>
+<input id="pseudo" placeholder="Ton pseudo">
+<input id="email" type="email" placeholder="Ton adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="inscription()">Créer mon compte</button>
+<button onclick="connexion()">Se connecter</button>
+<p id="message"></p>
 </main>
 
-<nav>
-<button class="active" onclick="showPage('accueil',this)">🏠 Accueil</button>
-<button onclick="showPage('classement',this)">🏆 Classement</button>
-<button onclick="showPage('compte',this)">👤 Compte</button>
-</nav>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const matchs=[];
-function afficherMatchs(){
-const zone=document.getElementById("matchs");
-if(matchs.length===0){
-zone.innerHTML="<p class='small'>Aucun match disponible pour le moment.</p>";
-return;
+const SUPABASE_URL = "https://niyelvtmwlherakexywt.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_uLxShWECZnV27FQ1rb1sJg_umrsuEaW";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function inscription() {
+  const pseudo = document.getElementById("pseudo").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!pseudo || !email || !password) {
+    message("Remplis tous les champs.");
+    return;
+  }
+
+  const { error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { pseudo } }
+  });
+
+  message(error ? error.message :
+    "Inscription réussie ! Vérifie tes e-mails si demandé.");
 }
-zone.innerHTML=matchs.map((m,i)=>`
-<div class="card">
-<p class="small">${m.date}</p>
-<div class="match">
-<span class="team">${m.dom}</span>
-<input type="number" min="0" id="d${i}">
-<span> - </span>
-<input type="number" min="0" id="e${i}">
-<span class="team">${m.ext}</span>
-</div>
-<button class="full" onclick="enregistrer(${i})">Valider mon pronostic</button>
-</div>`).join("");
+
+async function connexion() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email, password
+  });
+
+  message(error ? error.message :
+    "Bienvenue " + (data.user.user_metadata.pseudo || "sur PRONO 19") + " !");
 }
-function enregistrer(i){
-const d=document.getElementById("d"+i).value;
-const e=document.getElementById("e"+i).value;
-if(d===""||e===""){alert("Entre les deux scores.");return;}
-alert("Pronostic saisi : "+d+" - "+e+". La sauvegarde des comptes sera ajoutée ensuite.");
+
+function message(texte) {
+  document.getElementById("message").textContent = texte;
 }
-function showPage(id,btn){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-}
-afficherMatchs();
 </script>
 </body>
 </html>

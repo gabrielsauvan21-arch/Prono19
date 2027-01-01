@@ -53,7 +53,11 @@ h2 { margin-top: 30px; }
 <input id="password" type="password" placeholder="Mot de passe">
 <button onclick="inscription()">Créer mon compte</button>
 <button onclick="connexion()">Se connecter</button>
-<p id="message"></p>
+<p id="message"></p
+<div id="zone-utilisateur" style="display:none;">
+  <h3 id="bienvenue"></h3>
+  <button onclick="deconnexion()">Se déconnecter</button>
+</div>                 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

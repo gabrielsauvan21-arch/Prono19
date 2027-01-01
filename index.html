@@ -42,22 +42,29 @@ h2 { margin-top: 30px; }
 </style>
 </head>
 <body>
+
 <header>⚽ PRONO 19</header>
+
 <main>
 <h2>Bienvenue sur PRONO 19</h2>
 <p>Les pronostics de football en Corrèze !</p>
 
+<div id="zone-connexion">
 <h3>Créer un compte</h3>
 <input id="pseudo" placeholder="Ton pseudo">
 <input id="email" type="email" placeholder="Ton adresse e-mail">
 <input id="password" type="password" placeholder="Mot de passe">
 <button onclick="inscription()">Créer mon compte</button>
 <button onclick="connexion()">Se connecter</button>
+</div>
+
 <p id="message"></p>
+
 <div id="zone-utilisateur" style="display:none;">
-  <h3 id="bienvenue"></h3>
-  <button onclick="deconnexion()">Se déconnecter</button>
-</div>                 
+<h3 id="bienvenue"></h3>
+<button onclick="deconnexion()">Se déconnecter</button>
+</div>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,6 +77,26 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+function message(texte) {
+  document.getElementById("message").textContent = texte;
+}
+
+function afficherUtilisateur(user) {
+  const zoneConnexion = document.getElementById("zone-connexion");
+  const zoneUtilisateur = document.getElementById("zone-utilisateur");
+  const bienvenue = document.getElementById("bienvenue");
+
+  if (user) {
+    const pseudo = user.user_metadata?.pseudo || user.email;
+    bienvenue.textContent = "Bienvenue " + pseudo + " !";
+    zoneConnexion.style.display = "none";
+    zoneUtilisateur.style.display = "block";
+  } else {
+    zoneConnexion.style.display = "block";
+    zoneUtilisateur.style.display = "none";
+  }
+}
+
 async function inscription() {
   const pseudo = document.getElementById("pseudo").value.trim();
   const email = document.getElementById("email").value.trim();
@@ -80,14 +107,23 @@ async function inscription() {
     return;
   }
 
-  const { error } = await db.auth.signUp({
+  const { data, error } = await db.auth.signUp({
     email,
     password,
     options: { data: { pseudo } }
   });
 
-  message(error ? error.message :
-    "Inscription réussie ! Vérifie tes e-mails si demandé.");
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  if (data.session) {
+    afficherUtilisateur(data.user);
+    message("Inscription réussie !");
+  } else {
+    message("Inscription réussie ! Vérifie tes e-mails pour confirmer ton compte.");
+  }
 }
 
 async function connexion() {
@@ -95,16 +131,35 @@ async function connexion() {
   const password = document.getElementById("password").value;
 
   const { data, error } = await db.auth.signInWithPassword({
-    email, password
+    email,
+    password
   });
 
-  message(error ? error.message :
-    "Bienvenue " + (data.user.user_metadata.pseudo || "sur PRONO 19") + " !");
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  afficherUtilisateur(data.user);
+  message("Connexion réussie !");
 }
 
-function message(texte) {
-  document.getElementById("message").textContent = texte;
+async function deconnexion() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  afficherUtilisateur(null);
+  message("Tu es déconnecté.");
 }
+
+db.auth.onAuthStateChange((event, session) => {
+  afficherUtilisateur(session?.user || null);
+});
 </script>
+
 </body>
 </html>
